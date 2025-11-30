@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RIDDLEESSSSSS</title>
+  <meta name="description" content="A lightweight, responsive quiz single-file app with HTML, CSS and vanilla JavaScript." />
+
+  <style>
+    :root{
+      --bg: #0f1724;
+      --card: #0b1220;
+      --muted: #94a3b8;
+      --accent: #7c5cff;
+      --accent-2: #22c55e;
+      --glass: rgba(255,255,255,0.04);
+      --radius: 12px;
+      --shadow: 0 8px 30px rgba(2,6,23,0.6);
+      --maxw: 900px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: dark;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      min-height:100vh;
+      background: linear-gradient(180deg,#071022 0%, #0b1220 60%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      color:#e6eef8;
+    }
+
+    .container{
+      width:100%;
+      max-width:var(--maxw);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,0.04);
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:20px 24px;
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      background: linear-gradient(180deg, rgba(124,92,255,0.06), transparent);
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#5bd9ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#051223;font-size:18px
+    }
+    h1{font-size:18px;margin:0}
+    .meta{font-size:13px;color:var(--muted)}
+
+    main{
+      display:grid;grid-template-columns:1fr 360px;gap:20px;padding:22px;
+    }
+
+    /* QUESTION CARD */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:10px;padding:18px;border:1px solid rgba(255,255,255,0.02);
+    }
+
+    .q-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .q-title{font-size:16px;margin:0}
+    .q-sub{color:var(--muted);font-size:13px}
+
+    .choices{display:grid;gap:10px;margin-top:10px}
+    .choice{
+      background:var(--glass);
+      border-radius:10px;padding:12px 14px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;display:flex;align-items:center;gap:12px;transition:transform .14s ease, box-shadow .14s ease, border-color .12s ease;
+    }
+    .choice:hover{transform:translateY(-3px)}
+    .choice.selected{box-shadow:0 6px 18px rgba(124,92,255,0.12);border-color:rgba(124,92,255,0.18);background:linear-gradient(90deg, rgba(124,92,255,0.06), rgba(124,92,255,0.03))}
+
+    .choice .index{min-width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;background:rgba(255,255,255,0.03)}
+    .choice .text{flex:1}
+
+    .controls{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:12px}
+    .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#5bd9ff);color:#031026}
+    .btn.warn{background:linear-gradient(90deg,#ffb86b,#ff7aa2);color:#06121a}
+
+    /* SIDEBAR */
+    aside{padding:4px}
+    .panel{position:sticky;top:22px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:16px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+    .progress-wrap{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .progress{flex:1;height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#5bd9ff);width:0%}
+    .small{font-size:13px;color:var(--muted)}
+
+    .q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+    .q-num{padding:8px;border-radius:8px;text-align:center;background:rgba(255,255,255,0.02);cursor:pointer;border:1px solid rgba(255,255,255,0.01);font-weight:600}
+    .q-num.answered{background:linear-gradient(90deg,var(--accent-2),#1fbf6f);color:#02170d}
+    .q-num.current{outline:2px solid rgba(124,92,255,0.14)}
+
+    footer.app-foot{padding:12px 22px;border-top:1px solid rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:space-between}
+    .small-muted{color:var(--muted);font-size:13px}
+
+    /* Results modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(2,6,23,0.6),rgba(2,6,23,0.6));}
+    .modal-card{width:min(720px,96%);background:#071428;padding:22px;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+
+    /* responsive */
+    @media (max-width:880px){
+      main{grid-template-columns:1fr;}
+      aside{order:2}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" role="application" aria-labelledby="app-title">
+    <header>
+      <div class="brand">
+        <div class="logo">Andrei</div>
+        <div>
+          <h1 id="app-title">RIDDLESSSSS</h1>
+          <div class="meta">Answer this riddles made by Yours truly, Andrei Lanuza.</div>
+        </div>
+      </div>
+
+      <div class="meta" id="timer">Time: --</div>
+    </header>
+
+    <main>
+      <section>
+        <div class="card" id="question-card">
+          <div class="q-top">
+            <div>
+              <div class="q-sub" id="q-meta">Question <span id="q-index">1</span> of <span id="q-total">1</span></div>
+              <h2 class="q-title" id="q-text">Question text goes here</h2>
+            </div>
+            <div class="small" id="score">Answered: 0</div>
+          </div>
+
+          <div class="choices" id="choices"></div>
+
+          <div class="controls">
+            <div style="display:flex;gap:8px">
+              <button class="btn ghost" id="prev">Previous</button>
+              <button class="btn ghost" id="next">Next</button>
+            </div>
+
+            <div style="display:flex;gap:8px">
+              <button class="btn warn" id="reset">Reset</button>
+              <button class="btn primary" id="submit">Submit</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="card" id="explain" aria-live="polite" style="display:none">
+          <strong>Explanation</strong>
+          <p id="explain-text" class="small-muted" style="margin-top:8px">—</p>
+        </div>
+      </section>
+
+      <aside>
+        <div class="panel">
+          <div class="progress-wrap">
+            <div class="small">Progress</div>
+            <div style="width:8px"></div>
+            <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+          </div>
+
+          <div class="small-muted">Jump to question</div>
+          <div class="q-grid" id="qgrid"></div>
+
+          <div style="height:12px"></div>
+          <div class="small-muted">Options</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn ghost" id="shuffle">Shuffle</button>
+            <button class="btn ghost" id="export">Export</button>
+          </div>
+
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-foot">
+      <div class="small-muted">Local-only demo • Answers saved in browser storage</div>
+      <div class="small-muted">Tip: Use number keys to choose (1–4) and ← → to navigate</div>
+    </footer>
+  </div>
+
+  <!-- results modal container (created dynamically) -->
+
+  <script>
+    // SAMPLE QUESTIONS (can be replaced with a fetch to an API or JSON file)
+    const SAMPLE = [
+      {
+        id: 1,
+        question: 'A boy had sex using protection. A few weeks later, his girlfriend called and said she was pregnant. Her heart was broken. Nine months later, her water broke. What broke first?',
+        choices: ['HEART','FAMILY','CONDOM'],
+        answer: 2,
+      
+      },
+      {
+        id: 2,
+        question: 'What’s the speed limit of sex?',
+        choices: ['66','67','68','69'],
+        answer: 2,
+        explanation: 'Its 68, but at 69 we never know until we try'
+      },
+      {
+        id: 3,
+        question: 'You stick your poles inside me. You tie me down to get me up. I get wet before you do. What am I?',
+        choices: ['BUCKET','ROPE','TENT','POLE'],
+        answer: 2,
+        explanation: 'Why dont we try?'
+      },
+      {
+        id: 4,
+        question: 'I go up and down but never move. What am I?',
+        choices: ['THE MAN WHO CANT MOVE','AIRPLANE','STAIRCASE','ELEVATOR'],
+        answer: 2,
+      
+      },
+      {
+        id: 5,
+        question: ' I start with a bang and usually end in a mess. What am I?',
+        choices: ['A GUN','A GANG','A FIREWORKS','A FIRE ISTINGUISHER'],
+        answer: 2,
+    
+      }
+    ];
+
+    // APP STATE
+    let questions = JSON.parse(localStorage.getItem('')) || SAMPLE.slice();
+    let answers = JSON.parse(localStorage.getItem('')) || Array(questions.length).fill(null);
+    let current = parseInt(localStorage.getItem('qq_current')) || 0;
+    const TIME_PER_QUESTION = 0; // set >0 to enable per-question timer in seconds
+    let timer = null;
+    let timeLeft = TIME_PER_QUESTION;
+
+    // ELEMENTS
+    const qText = document.getElementById('q-text');
+    const qIndex = document.getElementById('q-index');
+    const qTotal = document.getElementById('q-total');
+    const choicesEl = document.getElementById('choices');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const submitBtn = document.getElementById('submit');
+    const resetBtn = document.getElementById('reset');
+    const qgrid = document.getElementById('qgrid');
+    const progressBar = document.getElementById('progress-bar');
+    const scoreEl = document.getElementById('score');
+    const timerEl = document.getElementById('timer');
+    const explainCard = document.getElementById('explain');
+    const explainText = document.getElementById('explain-text');
+    const shuffleBtn = document.getElementById('shuffle');
+    const exportBtn = document.getElementById('export');
+
+    function saveState(){
+      localStorage.setItem('qq_questions', JSON.stringify(questions));
+      localStorage.setItem('qq_answers', JSON.stringify(answers));
+      localStorage.setItem('qq_current', String(current));
+    }
+
+    function render(){
+      const q = questions[current];
+      qText.textContent = q.question;
+      qIndex.textContent = current + 1;
+      qTotal.textContent = questions.length;
+
+      // render choices
+      choicesEl.innerHTML = '';
+      q.choices.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        if (answers[current] === idx) btn.classList.add('selected');
+        btn.setAttribute('data-choice', idx);
+        btn.innerHTML = `<div class="index">${idx+1}</div><div class="text">${c}</div>`;
+        btn.addEventListener('click', () => selectAnswer(idx));
+        choicesEl.appendChild(btn);
+      });
+
+      // render grid
+      qgrid.innerHTML = '';
+      questions.forEach((qq, qi) => {
+        const n = document.createElement('div');
+        n.className = 'q-num';
+        if (answers[qi] !== null) n.classList.add('answered');
+        if (qi === current) n.classList.add('current');
+        n.textContent = qi+1;
+        n.addEventListener('click', () => { current = qi; timeLeft = TIME_PER_QUESTION; render(); saveState(); });
+        qgrid.appendChild(n);
+      });
+
+      // progress
+      const answered = answers.filter(a => a !== null).length;
+      scoreEl.textContent = `Answered: ${answered}`;
+      const pct = Math.round((answered / questions.length) * 100);
+      progressBar.style.width = pct + '%';
+
+      // buttons
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === questions.length - 1;
+
+      // explanation
+      if (answers[current] !== null) {
+        explainCard.style.display = 'block';
+        const choiceIndex = answers[current];
+        const correct = questions[current].answer;
+        explainText.textContent = questions[current].explanation || (choiceIndex === correct ? 'Correct' : 'Incorrect');
+      } else {
+        explainCard.style.display = 'none';
+      }
+
+      // timer
+      if (TIME_PER_QUESTION > 0) {
+        timerEl.textContent = `Time: ${timeLeft}s`;
+      } else {
+        timerEl.textContent = `Time: —`;
+      }
+    }
+
+    function selectAnswer(idx){
+      answers[current] = idx;
+      saveState();
+      render();
+    }
+
+    prevBtn.addEventListener('click', ()=>{ if (current>0) current--; timeLeft = TIME_PER_QUESTION; render(); saveState(); });
+    nextBtn.addEventListener('click', ()=>{ if (current < questions.length-1) current++; timeLeft = TIME_PER_QUESTION; render(); saveState(); });
+    resetBtn.addEventListener('click', ()=>{
+      if (!confirm('Reset answers and progress?')) return;
+      answers = Array(questions.length).fill(null);
+      current = 0; timeLeft = TIME_PER_QUESTION;
+      localStorage.removeItem('qq_answers');
+      localStorage.removeItem('qq_current');
+      render();
+    });
+
+    submitBtn.addEventListener('click', ()=>{
+      const answered = answers.filter(a=>a!==null).length;
+      const score = answers.reduce((s,a,i)=> s + ((a === questions[i].answer) ? 1 : 0), 0);
+      showResults(score, questions.length, answered);
+    });
+
+    shuffleBtn.addEventListener('click', ()=>{
+      // Fisher-Yates shuffle questions while preserving answers mapping to question ids
+      const map = questions.map((q, idx) => ({q, ans: answers[idx]}));
+      for (let i = map.length -1; i>0; i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [map[i], map[j]] = [map[j], map[i]];
+      }
+      questions = map.map(m => m.q);
+      answers = map.map(m => null); // reset answers to avoid mismatch
+      current = 0; saveState(); render();
+    });
+
+    exportBtn.addEventListener('click', ()=>{
+      const payload = { date: new Date().toISOString(), questions, answers };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'quiz-results.json'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // keyboard shortcuts
+    window.addEventListener('keydown', (e)=>{
+      if (e.key === 'ArrowLeft') prevBtn.click();
+      if (e.key === 'ArrowRight') nextBtn.click();
+      if (/^[1-9]$/.test(e.key)){
+        const n = parseInt(e.key,10)-1;
+        const q = questions[current];
+        if (n >=0 && n < q.choices.length) selectAnswer(n);
+      }
+    });
+
+    // TIMER (optional)
+    function startTimer(){
+      if (TIME_PER_QUESTION <= 0) return;
+      clearInterval(timer);
+      timeLeft = TIME_PER_QUESTION;
+      timer = setInterval(()=>{
+        timeLeft--;
+        if (timeLeft <= 0){
+          // advance automatically (if not last)
+          if (current < questions.length -1) current++;
+          timeLeft = TIME_PER_QUESTION;
+          render(); saveState();
+        }
+        render();
+      }, 1000);
+    }
+
+    // RESULTS
+    function showResults(score, total, answered){
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <div class="modal-card">
+          <h3 style="margin:0 0 8px 0">Results</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div>
+              <div style="font-size:28px;font-weight:700">${score} / ${total}</div>
+              <div class="small-muted">Answered: ${answered} • Score: ${Math.round((score/total)*100)}%</div>
+            </div>
+            <div style="text-align:right">
+              <button class="btn ghost" id="close-res">Close</button>
+              <button class="btn primary" id="review-res">Review</button>
+            </div>
+          </div>
+
+          <hr style="margin:12px 0;border-color:rgba(255,255,255,0.03)">
+
+          <div id="results-list" style="max-height:320px;overflow:auto;display:grid;gap:8px"></div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      const resultsList = modal.querySelector('#results-list');
+      questions.forEach((q, i)=>{
+        const isCorrect = answers[i] === q.answer;
+        const el = document.createElement('div');
+        el.style.padding = '10px';
+        el.style.borderRadius = '8px';
+        el.style.background = 'rgba(255,255,255,0.02)';
+        el.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-weight:600">${i+1}. ${q.question}</div>
+            <div style="font-size:13px;color:${isCorrect? '#7ef5b5' : '#ff9eb2'}">${isCorrect? 'Correct' : 'Incorrect'}</div>
+          </div>
+          <div style="margin-top:6px;font-size:13px;color:var(--muted)">Your answer: ${answers[i] !== null ? q.choices[answers[i]] : '—'}</div>
+          <div style="font-size:13px;color:var(--muted)">Correct: ${q.choices[q.answer]}</div>
+          <div style="margin-top:6px;font-size:12px;color:var(--muted)">${q.explanation || ''}</div>
+        `;
+        resultsList.appendChild(el);
+      });
+
+      modal.querySelector('#close-res').addEventListener('click', ()=>{ modal.remove(); });
+      modal.querySelector('#review-res').addEventListener('click', ()=>{
+        // close and jump to first question with wrong answer
+        modal.remove();
+        const firstWrong = answers.findIndex((a,i)=> a !== questions[i].answer);
+        current = firstWrong === -1 ? 0 : firstWrong;
+        render(); saveState();
+      });
+    }
+
+    // initial render
+    render();
+    startTimer();
+
+  </script>
+</body>
+</html>
